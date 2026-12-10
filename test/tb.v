@@ -27,8 +27,14 @@ module tb ();
   wire VGND = 1'b0;
 `endif
 
-  // Replace tt_um_example with your module name:
-  tt_um_example user_project (
+  // Named OLED pins, so the test can watch the SPI bus
+  wire oled_cs   = uio_out[0];
+  wire oled_mosi = uio_out[1];
+  wire oled_dc   = uio_out[2];
+  wire oled_sck  = uio_out[3];
+  wire oled_res  = uio_out[4];
+
+  tt_um_shuojiee_magic8 user_project (
 
       // Include power ports for the Gate Level test:
 `ifdef GL_TEST
