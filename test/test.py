@@ -136,14 +136,17 @@ class SpiMonitor:
         raise AssertionError(f"timed out waiting for {n} SPI bits")
 
 
-async def reset(dut, turbo=False):
-    clock = Clock(dut.clk, CLK_NS, unit="ns")
-    cocotb.start_soon(clock.start())
+async def reset(dut, turbo=False, mon=None):
     dut.ena.value = 1
     dut.ui_in.value = 0b10 if turbo else 0
     dut.uio_in.value = 0
-    dut.rst_n.value = 0
-    await ClockCycles(dut.clk, 10)
+    dut.rst_n.value = 0                      # assert reset BEFORE the clock starts
+    clock = Clock(dut.clk, CLK_NS, unit="ns")
+    cocotb.start_soon(clock.start())
+    await ClockCycles(dut.clk, 5)            # let reset take effect
+    if mon is not None:
+        mon.start()                          # only now start listening to SPI
+    await ClockCycles(dut.clk, 5)
     dut.rst_n.value = 1
 
 
