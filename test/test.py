@@ -173,8 +173,7 @@ async def screen_shows(mon, lines, invert=False):
 async def test_init_sequence(dut):
     """After reset, the OLED gets a reset pulse and then the exact SSD1306 command list."""
     mon = SpiMonitor(dut)
-    mon.start()
-    await reset(dut)
+    await reset(dut, mon=mon)
     await ClockCycles(dut.clk, 2)
     assert int(dut.oled_res.value) == 0, "OLED should be held in reset first"
     assert int(dut.oled_cs.value) == 0, "CS should be low (selected)"
@@ -190,8 +189,7 @@ async def test_init_sequence(dut):
 async def test_idle_screen(dut):
     """The first full frame after init is exactly the idle screen."""
     mon = SpiMonitor(dut)
-    mon.start()
-    await reset(dut)
+    await reset(dut, mon=mon)
     await mon.wait_bits(8 * (len(INIT_CMDS) + 1024))
     mon.stop()
     first = [b for dc, b in mon.log() if dc == 1][:1024]
